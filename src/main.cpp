@@ -8,35 +8,30 @@
     You should have received a copy of the GNU General Public License along with Rose-server. If not, see <https://www.gnu.org/licenses/>.
 */
 #include <iostream>
-#include <pistache/endpoint.h>
-#include <pistache/router.h>
-
-#define Options Http::Endpoint::Options
+#include <crow.h>
 
 // Maybe implement a whitelist for IPs, if (ip is in authorized_ips) then respond
 int main()
 {
-    using namespace Pistache;
-    using namespace Rest;
-    char *port = std::getenv("PORT");
+    char *port{std::getenv("PORT")};
     if (port == NULL)
     {
-        std::cout << "The environment is not defined.\n";
+        std::cout << "The environnement is not defined.\n";
         return 1;
     }
 
-    const Address addr{Ipv4::loopback(), Port((int)port)};
+    crow::SimpleApp app;
 
-    Options options = Pistache::Http::Endpoint::options().threads(1);
+    CROW_ROUTE(app, "/hello/<int>")
+    ([](int id){
+        crow::json::wvalue body{{"message", "Hello Crow!"}};
+        body["test"] = id;
+        return body;
+    });
 
-    Router router;
-
-    Rest::Routes::Get(router, "/hello", );
-
-    Http::Endpoint server{addr};
-    server.init(options);
-    server.setHandler(router.handler());
-    server.serve();
+    app
+        .port(8080)
+        .run();
 
     return 0;
 }
